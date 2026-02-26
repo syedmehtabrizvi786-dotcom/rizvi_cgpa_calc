@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Rizvi CGPA Calculator | Syed Mehtab Rizvi</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+  :root {
+    --color-primary: #004aad;
+    --color-primary-dark: #003580;
+    --color-bg-light: #f4f7fa;
+    --color-bg-dark: #121212;
+    --color-card-dark: #1e1e2f;
+    --color-text-light: #333;
+    --color-text-dark: #e0e0e0;
+    --color-error: #ff5252;
+    --color-success: #4caf50;
+    --transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+  }
+
+  /* Animations */
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  body {
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background: var(--color-bg-light);
+    margin: 0; padding: 20px;
+    color: var(--color-text-light);
+    transition: background 0.3s, color 0.3s;
+    line-height: 1.6;
+  }
+
+  body.dark {
+    background: var(--color-bg-dark);
+    color: var(--color-text-dark);
+  }
+
+  /* Logo Design */
+  .logo-container {
+    text-align: center;
+    margin-bottom: 20px;
+    animation: slideIn 0.6s ease-out;
+  }
+  .rizvi-logo {
+    font-size: 3rem;
+    font-weight: 900;
+    background: linear-gradient(45deg, var(--color-primary), #00d4ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -2px;
+    display: inline-block;
+    border: 4px solid var(--color-primary);
+    padding: 0 15px;
+    border-radius: 12px;
+  }
+
+  h1, h2 { text-align: center; color: var(--color-primary); }
+  body.dark h1, body.dark h2 { color: #99b4f8; }
+
+  /* Containers */
+  #subjectsContainer, #semestersContainer, #summaryContainer, #profileControls, #chartContainer, .sgpa-display-card {
+    margin: 20px auto;
+    max-width: 950px;
+    background: #fff;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    animation: slideIn 0.8s ease-out;
+    transition: var(--transition);
+  }
+
+  body.dark #subjectsContainer, body.dark #semestersContainer, 
+  body.dark #summaryContainer, body.dark #profileControls, 
+  body.dark #chartContainer, body.dark .sgpa-display-card {
+    background: var(--color-card-dark);
+    box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+  }
+
+  /* SGPA Instant Display Box */
+  .sgpa-display-card {
+    background: linear-gradient(135deg, var(--color-primary), #002b66);
+    color: white;
+    text-align: center;
+    border: none;
+  }
+  .sgpa-display-card h3 { margin: 0; font-size: 1.2rem; opacity: 0.9; }
+  .sgpa-val { font-size: 2.5rem; font-weight: bold; }
+
+  /* Subject Rows */
+  .subjectBox, .semesterBox {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    align-items: center;
+    margin-bottom: 15px;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 15px;
+  }
+  body.dark .subjectBox, body.dark .semesterBox { border-color: #333; }
+
+  label { font-weight: 600; flex: 1 0 120px; }
+
+  input[type=number], input[type=text], select {
+    flex: 1 0 140px;
+    padding: 10px 15px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 1em;
+    transition: var(--transition);
+  }
+  body.dark input, body.dark select { background: #2b2b45; border-color: #444; color: white; }
+
+  input:focus { border-color: var(--color-primary); outline: none; box-shadow: 0 0 10px rgba(0,74,173,0.2); }
+
+  .resultText {
+    flex: 1 0 100px;
+    text-align: center;
+    font-weight: bold;
+    color: var(--color-primary);
+    background: rgba(0, 74, 173, 0.1);
+    padding: 8px;
+    border-radius: 6px;
+  }
+
+  /* Buttons */
+  button {
+    background: var(--color-primary);
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    margin: 5px;
+    transition: var(--transition);
+    box-shadow: 0 4px 15px rgba(0,74,173,0.3);
+  }
+  button:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,74,173,0.4); background: var(--color-primary-dark); }
+
+  /* Developer Footer */
+  .dev-profile {
+    margin: 50px auto;
+    max-width: 950px;
+    background: #fff;
+    border-radius: 15px;
+    padding: 30px;
+    text-align: center;
+    border-left: 10px solid var(--color-primary);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+  }
+  body.dark .dev-profile { background: var(--color-card-dark); }
+
+  .wa-link {
+    display: inline-flex;
+    align-items: center;
+    background: #25D366;
+    color: white;
+    text-decoration: none;
+    padding: 15px 30px;
+    border-radius: 50px;
+    font-weight: bold;
+    margin-top: 20px;
+    transition: var(--transition);
+  }
+  .wa-link:hover { background: #128c7e; transform: scale(1.05); }
+
+  @media (max-width: 768px) {
+    .subjectBox label { flex: 1 0 100%; }
+    input, select, .resultText { flex: 1 0 45%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="logo-container">
+  <div class="rizvi-logo">RIZVI</div>
+  <p style="font-weight: bold; margin-top: 10px;">University CGPA Analytics</p>
+</div>
+
+<div id="themeToggle" style="text-align:center;">
+  <label style="cursor: pointer; padding: 10px; background: rgba(0,0,0,0.05); border-radius: 30px;">
+    <input type="checkbox" id="toggleTheme" /> 🌙 Toggle Dark Mode
+  </label>
+</div>
+
+<div id="profileControls">
+  <h2>Database Management</h2>
+  <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;">
+    <input type="text" id="profileName" placeholder="Enter Profile Name..." />
+    <button id="saveProfileBtn">💾 Save Profile</button>
+    <button id="loadProfileBtn">📂 Load Profile</button>
+    <button id="deleteProfileBtn" style="background:#f44336;">🗑️ Delete</button>
+  </div>
+</div>
+
+<div id="subjectsContainer">
+  <h2>Subject Wise Grading (0-100 Scale)</h2>
+  <div id="totalCreditsDisplay" style="text-align: right; margin-bottom: 10px;">Total Credits: 0</div>
+  </div>
+
+
+
+<div id="controls" style="text-align: center; margin-top: 20px;">
+  <button id="addSubjectBtn">➕ Add Subject</button>
+  <button id="removeSubjectBtn" style="background: #757575;">➖ Remove Last</button>
+  <button id="calculateSGPABtn" style="background: var(--color-primary-dark);">📈 Calculate SGPA</button>
+  <button id="resetBtn" style="background: #546e7a;">🔄 Reset All</button>
+  <button id="exportCSVBtn" style="background: #2e7d32;">📄 Export CSV</button>
+</div>
+
+<div class="sgpa-display-card">
+  <h3>Current Semester SGPA</h3>
+  <div class="sgpa-val" id="sgpaDisplayLarge">0.000</div>
+</div>
+
+<div id="semestersContainer">
+  <h2>Academic History (Previous Semesters)</h2>
+</div>
+
+<div id="semesterControls" style="text-align: center; margin: 30px 0;">
+  <button id="calculateCGPABtn" style="padding: 15px 40px; font-size: 1.2rem;">🏆 Generate Final CGPA</button>
+</div>
+
+<div id="summaryContainer">
+  <h2>Calculation Summary</h2>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; text-align: center;">
+    <div style="padding: 20px; background: rgba(0,74,173,0.05); border-radius: 12px;">
+      <div style="font-weight: bold;">Current SGPA</div>
+      <div id="sgpaResult" style="font-size: 2rem; color: var(--color-primary);">0.000</div>
+    </div>
+    <div style="padding: 20px; background: rgba(0,74,173,0.1); border-radius: 12px;">
+      <div style="font-weight: bold;">Overall CGPA</div>
+      <div id="cgpaResult" style="font-size: 2rem; color: var(--color-primary);">0.000</div>
+    </div>
+  </div>
+  <div id="averageMarks" style="margin-top: 20px; text-align: center; font-weight: bold;"></div>
+</div>
+
+<div id="chartContainer">
+  <h2>Semester Progress Graph</h2>
+  <canvas id="sgpaChart"></canvas>
+</div>
+
+<div class="dev-profile">
+  <div style="font-size: 0.9rem; letter-spacing: 2px; text-transform: uppercase; color: #888;">Developed By</div>
+  <h2 style="margin: 5px 0 0 0; font-size: 2rem;">Syed Mehtab Rizvi</h2>
+  <p style="margin: 0; font-weight: 600; color: var(--color-primary);">IT Department Student</p>
+  <a href="https://wa.me/923083602293" class="wa-link" target="_blank">
+    💬 Contact Me: 03083602293
+  </a>
+</div>
+
+<script>
+  // Grading System updated for 0-100 scale
+  const gradingSystem = [
+    {min: 95, max: 100, grade: 'A+', gpa: 4.00},
+	{min: 86, max: 94, grade: 'A', gpa: 4.00},
+    {min: 80, max: 85, grade: 'A-', gpa: 3.70},
+    {min: 76, max: 79, grade: 'B+', gpa: 3.30},
+    {min: 72, max: 75, grade: 'B', gpa: 3.00},
+    {min: 68, max: 71, grade: 'B-', gpa: 2.70},
+    {min: 64, max: 67, grade: 'C+', gpa: 2.30},
+    {min: 60, max: 63, grade: 'C', gpa: 2.00},
+    {min: 57, max: 59, grade: 'C-', gpa: 1.70},
+    {min: 54, max: 56, grade: 'D+', gpa: 1.30},
+    {min: 50, max: 53, grade: 'D', gpa: 1.00},
+    {min: 0, max: 49, grade: 'F', gpa: 0.00},
+  ];
+
+  let subjectCount = 0;
+  let sgpaChart = null;
+  const subjectsContainer = document.getElementById('subjectsContainer');
+  const semestersContainer = document.getElementById('semestersContainer');
+
+  function getGradeGPA(marks) {
+    for(let i=0; i<gradingSystem.length; i++) {
+      if(marks >= gradingSystem[i].min && marks <= gradingSystem[i].max) {
+        return {grade: gradingSystem[i].grade, gpa: gradingSystem[i].gpa};
+      }
+    }
+    return {grade: 'F', gpa: 0.00};
+  }
+
+  function createSubjectBox(index) {
+    const div = document.createElement('div');
+    div.className = 'subjectBox';
+    div.id = `subject${index}`;
+    div.innerHTML = `
+      <input type="text" id="subjectName${index}" placeholder="Subject Name" />
+      <input type="number" id="marks${index}" placeholder="Marks (0-100)" min="0" max="100" />
+      <select id="credit${index}">
+        <option value="1">1 Credit</option><option value="2">2 Credits</option>
+        <option value="3" selected>3 Credits</option><option value="4">4 Credits</option>
+      </select>
+      <div class="resultText" id="grade${index}">Grade: -</div>
+      <div class="resultText" id="gpa${index}">GPA: 0.00</div>
+      <div class="resultText" id="points${index}">Points: 0.00</div>
+    `;
+    div.querySelectorAll('input, select').forEach(el => {
+      el.addEventListener('input', () => { updateRow(index); calculateSGPA(); });
+    });
+    return div;
+  }
+
+  function updateRow(index) {
+    const mInput = document.getElementById(`marks${index}`);
+    let m = Number(mInput.value);
+    if(m > 100) mInput.value = 100; // Validation
+    const credit = Number(document.getElementById(`credit${index}`).value);
+    const {grade, gpa} = getGradeGPA(m);
+    document.getElementById(`grade${index}`).textContent = `Grade: ${grade}`;
+    document.getElementById(`gpa${index}`).textContent = `GPA: ${gpa.toFixed(2)}`;
+    document.getElementById(`points${index}`).textContent = `Points: ${(gpa * credit).toFixed(2)}`;
+  }
+
+  function calculateSGPA() {
+    let totalPoints = 0, totalCredits = 0, totalMarks = 0, count = 0;
+    for(let i=0; i<subjectCount; i++) {
+      const m = Number(document.getElementById(`marks${i}`).value);
+      const c = Number(document.getElementById(`credit${i}`).value);
+      totalPoints += getGradeGPA(m).gpa * c;
+      totalCredits += c;
+      if(document.getElementById(`marks${i}`).value !== '') { totalMarks += m; count++; }
+    }
+    const res = totalCredits > 0 ? (totalPoints / totalCredits).toFixed(3) : "0.000";
+    document.getElementById('sgpaDisplayLarge').textContent = res;
+    document.getElementById('sgpaResult').textContent = res;
+    document.getElementById('totalCreditsDisplay').textContent = `Total Credits: ${totalCredits}`;
+    if(count > 0) document.getElementById('averageMarks').textContent = `Avg Marks: ${(totalMarks/count).toFixed(2)}`;
+    saveData();
+  }
+
+  function createSemesterBoxes() {
+    semestersContainer.innerHTML = '<h2>Academic History (Previous Semesters)</h2>';
+    for(let i=0; i<8; i++) {
+      const div = document.createElement('div');
+      div.className = 'semesterBox';
+      div.innerHTML = `<label>Semester ${i+1} SGPA:</label><input type="number" id="sgpa${i}" step="0.01" min="0" max="4" placeholder="0.00" />`;
+      div.querySelector('input').addEventListener('input', () => { calculateCGPA(); });
+      semestersContainer.appendChild(div);
+    }
+  }
+
+  function calculateCGPA() {
+    let total = 0, count = 0;
+    for(let i=0; i<8; i++) {
+      const val = document.getElementById(`sgpa${i}`).value;
+      if(val !== '') { total += Number(val); count++; }
+    }
+    document.getElementById('cgpaResult').textContent = count > 0 ? (total / count).toFixed(3) : "0.000";
+    updateChart();
+    saveData();
+  }
+
+  function updateChart() {
+    const labels = [], data = [];
+    for(let i=0; i<8; i++) {
+      const val = document.getElementById(`sgpa${i}`).value;
+      if(val !== '') { labels.push(`S${i+1}`); data.push(Number(val)); }
+    }
+    if(sgpaChart) sgpaChart.destroy();
+    const ctx = document.getElementById('sgpaChart').getContext('2d');
+    sgpaChart = new Chart(ctx, {
+      type: 'line',
+      data: { labels, datasets: [{ label: 'SGPA', data, borderColor: '#004aad', fill: true, tension: 0.3 }] },
+      options: { responsive: true, scales: { y: { min: 0, max: 4 } } }
+    });
+  }
+
+  function addSubject() {
+    if(subjectCount < 20) {
+      subjectsContainer.appendChild(createSubjectBox(subjectCount));
+      subjectCount++;
+    }
+  }
+
+  function saveData(name = null) {
+    const subjects = [];
+    for(let i=0; i<subjectCount; i++) {
+      subjects.push({n: document.getElementById(`subjectName${i}`).value, m: document.getElementById(`marks${i}`).value, c: document.getElementById(`credit${i}`).value});
+    }
+    const sems = [];
+    for(let i=0; i<8; i++) sems.push(document.getElementById(`sgpa${i}`).value);
+    localStorage.setItem(name ? `rizvi_${name}` : 'rizvi_def', JSON.stringify({subjects, sems}));
+  }
+
+  function loadData(name = null) {
+    const raw = localStorage.getItem(name ? `rizvi_${name}` : 'rizvi_def');
+    if(!raw) { if(subjectCount===0) addSubject(); return; }
+    const data = JSON.parse(raw);
+    subjectsContainer.innerHTML = '<h2>Subject Wise Grading (0-100 Scale)</h2><div id="totalCreditsDisplay"></div>';
+    subjectCount = 0;
+    data.subjects.forEach((s, i) => {
+      addSubject();
+      document.getElementById(`subjectName${i}`).value = s.n;
+      document.getElementById(`marks${i}`).value = s.m;
+      document.getElementById(`credit${i}`).value = s.c;
+      updateRow(i);
+    });
+    data.sems.forEach((v, i) => document.getElementById(`sgpa${i}`).value = v);
+    calculateSGPA(); calculateCGPA();
+  }
+
+  createSemesterBoxes();
+  window.onload = () => loadData();
+  document.getElementById('toggleTheme').addEventListener('change', () => document.body.classList.toggle('dark'));
+  document.getElementById('addSubjectBtn').addEventListener('click', addSubject);
+  document.getElementById('removeSubjectBtn').addEventListener('click', () => { if(subjectCount > 1) { subjectCount--; subjectsContainer.removeChild(subjectsContainer.lastChild); calculateSGPA(); } });
+  document.getElementById('calculateSGPABtn').addEventListener('click', calculateSGPA);
+  document.getElementById('calculateCGPABtn').addEventListener('click', calculateCGPA);
+  document.getElementById('saveProfileBtn').addEventListener('click', () => { const n = document.getElementById('profileName').value; if(n) saveData(n); });
+  document.getElementById('loadProfileBtn').addEventListener('click', () => { const n = document.getElementById('profileName').value; if(n) loadData(n); });
+  document.getElementById('resetBtn').addEventListener('click', () => { if(confirm("Clear all?")) { localStorage.clear(); location.reload(); } });
+</script>
+
+</body>
+</html>
